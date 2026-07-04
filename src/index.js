@@ -1,3 +1,7 @@
 import './style.css';
+const DOMController = require('./modules/DOMController');
 
-console.log('Webpack is running!');
+// Boot the game
+document.addEventListener('DOMContentLoaded', () => {
+  new DOMController();
+});

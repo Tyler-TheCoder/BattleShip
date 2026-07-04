@@ -2,9 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My Project</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play Battleship — a classic naval strategy game. Deploy your fleet and sink the enemy ships!">
+  <title>Battleship — Naval Strategy Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <h1>Hello Webpack</h1>
+  <header class="header">
+    <h1 id="game-title">⚓ BATTLESHIP</h1>
+    <p class="subtitle">Naval Strategy Command</p>
+  </header>
+
+  <div id="status-bar">Initializing tactical systems...</div>
+
+  <main id="game-container" class="game-container">
+
+    <!-- PLACEMENT PHASE -->
+    <section id="placement-container" class="placement-container">
+      <div class="placement-layout">
+        <div class="board-section">
+          <h2 class="board-label">Your Fleet — Deployment Zone</h2>
+          <div id="placement-board" class="game-board board--player"></div>
+        </div>
+
+        <div class="placement-sidebar">
+          <h2 class="tray-label">Ship Tray</h2>
+          <p class="tray-instructions">Drag ships onto the board. Use Rotate to switch orientation.</p>
+          <div id="ship-tray" class="ship-tray"></div>
+          <div class="controls">
+            <button id="rotate-btn" class="btn btn--secondary" type="button">↔ Horizontal</button>
+            <button id="randomize-btn" class="btn btn--secondary" type="button">⚄ Randomize</button>
+            <button id="clear-btn" class="btn btn--secondary" type="button">✕ Clear</button>
+          </div>
+          <button id="start-battle-btn" class="btn btn--primary btn--large" type="button" disabled>
+            ⚔ Start Battle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BATTLE PHASE -->
+    <section id="battle-container" class="battle-container hidden">
+      <div class="boards-wrapper">
+        <div class="board-section">
+          <h2 class="board-label">Your Waters</h2>
+          <div id="player-board" class="game-board board--player"></div>
+          <div id="player-fleet-status" class="fleet-status"></div>
+        </div>
+
+        <div class="board-section">
+          <h2 class="board-label">Enemy Waters</h2>
+          <div id="enemy-board" class="game-board board--enemy"></div>
+          <div id="enemy-fleet-status" class="fleet-status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GAME OVER DIALOG -->
+  <dialog id="game-over-dialog">
+    <div class="dialog-content">
+      <h2 id="dialog-result"></h2>
+      <p id="dialog-message"></p>
+      <button id="play-again-btn" class="btn btn--primary" type="button">⚓ Play Again</button>
+    </div>
+  </dialog>
 </body>
 </html>
