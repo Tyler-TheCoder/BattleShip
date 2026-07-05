@@ -97,6 +97,7 @@ body {
 .header {
   text-align: center;
   padding: var(--gap-xl) var(--gap-md) var(--gap-lg);
+  position: relative;
 }
 
 .header h1 {
@@ -118,6 +119,27 @@ body {
   font-size: 0.95rem;
   font-weight: 400;
   letter-spacing: 0.04em;
+}
+
+.music-btn {
+  position: absolute;
+  top: var(--gap-lg);
+  right: var(--gap-lg);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.music-btn img {
+  width: 32px;
+  height: 32px;
 }
 
 /* ============================================================
@@ -652,6 +674,7 @@ body {
    GAME OVER DIALOG
    ============================================================ */
 dialog#game-over-dialog {
+  margin: auto;
   background: linear-gradient(160deg, hsl(220, 28%, 13%), hsl(215, 35%, 10%));
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);

@@ -1,4 +1,12 @@
 const GameController = require('./GameController');
+const shotSoundFile = require('../assets/sounds/shot.mp3');
+const successfulShotSoundFile = require('../assets/sounds/successful_shot.mp3');
+const finalShotSoundFile = require('../assets/sounds/final_shot.mp3');
+const shipShotSoundFile = require('../assets/sounds/ship_shot.mp3');
+const bgMusicFile1 = require('../assets/sounds/bg_music.mp3');
+const bgMusicFile2 = require('../assets/sounds/bg_music(2).mp3');
+const soundIconFile = require('../assets/icons/sound.svg');
+const noSoundIconFile = require('../assets/icons/no_sound.svg');
 
 /**
  * DOMController — Manages all DOM rendering and event wiring for the Battleship game.
@@ -10,8 +18,44 @@ class DOMController {
     this.selectedShipIndex = null; // index into FLEET for drag-and-drop
     this.placedShipIndices = new Set();
     this.statusTimeout = null;
+    this.isProcessing = false;
+    this.isMusicPlaying = false;
+
+    this.sounds = {
+      shot: new Audio(shotSoundFile),
+      successfulShot: new Audio(successfulShotSoundFile),
+      finalShot: new Audio(finalShotSoundFile),
+      shipShot: new Audio(shipShotSoundFile),
+    };
+
+    this.bgTracks = [new Audio(bgMusicFile1), new Audio(bgMusicFile2)];
+    this.bgTracks.forEach(track => {
+      track.volume = 0.4;
+      track.addEventListener('ended', () => this._playNextBgTrack());
+    });
+    this.currentTrackIndex = 0;
 
     this._init();
+  }
+
+  _playNextBgTrack() {
+    if (!this.isMusicPlaying) return;
+    this.currentTrackIndex = (this.currentTrackIndex + 1) % this.bgTracks.length;
+    const nextTrack = this.bgTracks[this.currentTrackIndex];
+    nextTrack.currentTime = 0;
+    nextTrack.play().catch(() => {});
+  }
+
+  _pauseBgMusic() {
+    if (this.isMusicPlaying) {
+      this.bgTracks[this.currentTrackIndex].pause();
+    }
+  }
+
+  _resumeBgMusic() {
+    if (this.isMusicPlaying) {
+      this.bgTracks[this.currentTrackIndex].play().catch(() => {});
+    }
   }
 
   _init() {
@@ -40,6 +84,13 @@ class DOMController {
     this.playAgainBtn = document.getElementById('play-again-btn');
     this.playerFleetStatus = document.getElementById('player-fleet-status');
     this.enemyFleetStatus = document.getElementById('enemy-fleet-status');
+    this.musicBtn = document.getElementById('music-btn');
+    this.musicIcon = document.getElementById('music-icon');
+    
+    // Set initial music icon
+    if (this.musicIcon) {
+      this.musicIcon.src = noSoundIconFile;
+    }
   }
 
   // ─── STATUS BAR ─────────────────────────────────────────
@@ -271,6 +322,25 @@ class DOMController {
       }
     });
 
+    // Music button
+    if (this.musicBtn) {
+      this.musicBtn.addEventListener('click', () => {
+        this.isMusicPlaying = !this.isMusicPlaying;
+        const currentTrack = this.bgTracks[this.currentTrackIndex];
+        
+        if (this.isMusicPlaying) {
+          currentTrack.play().catch(() => {
+            this.isMusicPlaying = false;
+            this.musicIcon.src = noSoundIconFile;
+          });
+          this.musicIcon.src = soundIconFile;
+        } else {
+          currentTrack.pause();
+          this.musicIcon.src = noSoundIconFile;
+        }
+      });
+    }
+
     // Play again button
     this.playAgainBtn.addEventListener('click', () => {
       this.gameOverDialog.close();
@@ -405,17 +475,55 @@ class DOMController {
     });
   }
 
-  _handleAttackClick(row, col) {
-    if (this.game.currentPhase !== 'battle') return;
+  _playSound(type) {
+    if (this.sounds[type]) {
+      // clone node to allow overlapping sounds
+      const soundNode = this.sounds[type].cloneNode();
+      soundNode.play().catch(() => {});
+      return soundNode;
+    }
+    return null;
+  }
 
+  _handleAttackClick(row, col) {
+    if (this.game.currentPhase !== 'battle' || this.isProcessing) return;
+
+    this.isProcessing = true;
     const result = this.game.handleHumanAttack(row, col);
-    if (!result) return;
+    if (!result) {
+      this.isProcessing = false;
+      return;
+    }
 
     const { humanResult, computerAttack, gameOver } = result;
 
     if (humanResult === 'invalid') {
       this._flashStatus('Already attacked! Choose another cell.', 'miss', 1000);
+      this.isProcessing = false;
       return;
+    }
+
+    // Identify if the human attack sunk a ship
+    let humanSunkEntry = null;
+    if (humanResult === 'hit') {
+      humanSunkEntry = this.game.getComputerSunkShip(row, col);
+    }
+
+    // Play human shot sound
+    if (gameOver && this.game.winner === 'human') {
+      this._pauseBgMusic();
+      this._playSound('shot');
+      setTimeout(() => {
+        const fsNode = this._playSound('finalShot');
+        if (fsNode) fsNode.addEventListener('ended', () => this._resumeBgMusic());
+      }, 200);
+    } else {
+      this._playSound('shot');
+      if (humanSunkEntry) {
+        setTimeout(() => this._playSound('successfulShot'), 200);
+      } else if (humanResult === 'hit') {
+        setTimeout(() => this._playSound('shipShot'), 200);
+      }
     }
 
     // Render after human attack
@@ -437,23 +545,46 @@ class DOMController {
 
     if (gameOver) {
       this._showGameOver();
+      this.isProcessing = false;
       return;
     }
 
     // Render after computer attack
     if (computerAttack) {
-      this._renderPlayerBoard();
-      this._renderFleetStatus(this.playerFleetStatus, this.game.humanPlayer.gameboard);
-
-      // Brief delay for computer attack feedback
+      this._setStatus('Enemy is acquiring target...', 'miss');
+      
+      // Delay computer attack feedback (1500ms instead of 300ms)
       setTimeout(() => {
+        this._renderPlayerBoard();
+        this._renderFleetStatus(this.playerFleetStatus, this.game.humanPlayer.gameboard);
+
+        let compSunkEntry = null;
         if (computerAttack.result === 'hit') {
-          const sunkEntry = this.game.getHumanSunkShip(
+          compSunkEntry = this.game.getHumanSunkShip(
             computerAttack.row,
             computerAttack.col
           );
-          if (sunkEntry) {
-            const shipName = this._getShipName(sunkEntry.ship.length, 'player');
+        }
+
+        if (gameOver && this.game.winner === 'computer') {
+          this._pauseBgMusic();
+          this._playSound('shot');
+          setTimeout(() => {
+            const fsNode = this._playSound('finalShot');
+            if (fsNode) fsNode.addEventListener('ended', () => this._resumeBgMusic());
+          }, 200);
+        } else {
+          this._playSound('shot');
+          if (compSunkEntry) {
+            setTimeout(() => this._playSound('successfulShot'), 200);
+          } else if (computerAttack.result === 'hit') {
+            setTimeout(() => this._playSound('shipShot'), 200);
+          }
+        }
+
+        if (computerAttack.result === 'hit') {
+          if (compSunkEntry) {
+            const shipName = this._getShipName(compSunkEntry.ship.length, 'player');
             this._flashStatus(
               `Enemy hit! They sank your ${shipName}!`,
               'sunk',
@@ -477,7 +608,11 @@ class DOMController {
         if (gameOver) {
           this._showGameOver();
         }
-      }, 300);
+        
+        this.isProcessing = false;
+      }, 1500);
+    } else {
+      this.isProcessing = false;
     }
   }
 
