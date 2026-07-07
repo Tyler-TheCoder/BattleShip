@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Battleship: Naval Strategy Command. Play the classic naval combat game against an advanced AI with beautiful graphics and sounds.">
   <meta name="theme-color" content="#121a24">
-  <title>Battleship | Naval Strategy Command</title>
+  <title>Battleship</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -14,9 +14,14 @@
   <header class="header">
     <h1 id="game-title">⚓ BATTLESHIP</h1>
     <p class="subtitle">Naval Strategy Command</p>
-    <button id="music-btn" class="music-btn" type="button" aria-label="Toggle Music">
-      <img id="music-icon" src="" alt="Toggle Music" />
-    </button>
+    <div class="header-actions">
+      <button id="rules-btn" class="icon-btn" type="button" aria-label="Game Rules">
+        <img id="rules-icon" src="" alt="Game Rules" />
+      </button>
+      <button id="music-btn" class="icon-btn" type="button" aria-label="Toggle Music">
+        <img id="music-icon" src="" alt="Toggle Music" />
+      </button>
+    </div>
   </header>
 
   <div id="status-bar">Initializing tactical systems...</div>
@@ -65,8 +70,42 @@
     </section>
   </main>
 
-  <!-- GAME OVER DIALOG -->
-  <dialog id="game-over-dialog">
+  <!-- Rules Dialog -->
+  <dialog id="rules-dialog" class="custom-dialog">
+    <div class="dialog-content">
+      <h2>How to Play Battleship ⚓</h2>
+      <div class="rules-text">
+        <p>Welcome to the ultimate naval showdown! The objective is simple: sink your opponent's entire fleet before they sink yours.</p>
+        
+        <h3>1. Setup Your Fleet</h3>
+        <p>Both players receive a 10x10 grid and a hidden fleet of 5 ships. Place your ships horizontally or vertically on your grid before the game starts. Ships cannot overlap or hang off the edge of the board. Once the battle begins, your positions are locked. No peeking!</p>
+        
+        <h3>2. The Fleet</h3>
+        <ul>
+          <li><strong>Carrier:</strong> 5 spaces</li>
+          <li><strong>Battleship:</strong> 4 spaces</li>
+          <li><strong>Destroyer:</strong> 3 spaces</li>
+          <li><strong>Submarine:</strong> 3 spaces</li>
+          <li><strong>Patrol Boat:</strong> 2 spaces</li>
+        </ul>
+
+        <h3>3. Seek and Destroy</h3>
+        <p>Players take turns launching attacks by selecting a coordinate on the enemy's grid.<br>
+        <strong>Hit 💥:</strong> If an enemy ship occupies that square, it’s a hit! The cell will light up red.<br>
+        <strong>Miss 🌊:</strong> If the square is empty, it’s a miss. The cell will mark white/blue, and your turn ends.</p>
+
+        <h3>4. Sinking a Ship</h3>
+        <p>A ship is officially sunk when every single one of its grid spaces has been hit. The game will notify you immediately when a ship goes under.</p>
+
+        <h3>5. Victory 🏆</h3>
+        <p>The first captain to successfully sink all 5 enemy ships wins the game and rules the high seas!</p>
+      </div>
+      <button id="close-rules-btn" class="btn btn--primary">Dismiss</button>
+    </div>
+  </dialog>
+
+  <!-- Game Over Dialog -->
+  <dialog id="game-over-dialog" class="custom-dialog">
     <div class="dialog-content">
       <h2 id="dialog-result"></h2>
       <p id="dialog-message"></p>

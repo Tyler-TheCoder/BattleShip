@@ -7,6 +7,7 @@ const bgMusicFile1 = require('../assets/sounds/bg_music.mp3');
 const bgMusicFile2 = require('../assets/sounds/bg_music(2).mp3');
 const soundIconFile = require('../assets/icons/sound.svg');
 const noSoundIconFile = require('../assets/icons/no_sound.svg');
+const rulesIconFile = require('../assets/icons/rules.svg');
 
 /**
  * DOMController — Manages all DOM rendering and event wiring for the Battleship game.
@@ -86,11 +87,14 @@ class DOMController {
     this.enemyFleetStatus = document.getElementById('enemy-fleet-status');
     this.musicBtn = document.getElementById('music-btn');
     this.musicIcon = document.getElementById('music-icon');
+    this.rulesBtn = document.getElementById('rules-btn');
+    this.rulesIcon = document.getElementById('rules-icon');
+    this.rulesDialog = document.getElementById('rules-dialog');
+    this.closeRulesBtn = document.getElementById('close-rules-btn');
     
-    // Set initial music icon
-    if (this.musicIcon) {
-      this.musicIcon.src = noSoundIconFile;
-    }
+    // Set initial icons
+    if (this.musicIcon) this.musicIcon.src = noSoundIconFile;
+    if (this.rulesIcon) this.rulesIcon.src = rulesIconFile;
   }
 
   // ─── STATUS BAR ─────────────────────────────────────────
@@ -338,6 +342,17 @@ class DOMController {
           currentTrack.pause();
           this.musicIcon.src = noSoundIconFile;
         }
+      });
+    }
+
+    // Rules button
+    if (this.rulesBtn && this.rulesDialog) {
+      this.rulesBtn.addEventListener('click', () => {
+        this.rulesDialog.showModal();
+      });
+      
+      this.closeRulesBtn.addEventListener('click', () => {
+        this.rulesDialog.close();
       });
     }
 
